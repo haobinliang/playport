@@ -10,7 +10,7 @@ jobs:
   sdk:
     runs-on: macos-26
     steps:
-      - name: Pick the newest Xcode 27
+      - name: Pick the newest Xcode
         run: |
           X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
           [ -n "$X" ] || X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
@@ -30,7 +30,7 @@ jobs:
           export TRANSFER_KEY=$(openssl rand -hex 32)
           printf %s "$TRANSFER_KEY" | openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/pub/key.pem" -out key.enc
           echo "Exporting iPhoneOS SDK $(xcrun --sdk iphoneos --show-sdk-version) from $(xcrun --sdk iphoneos --show-sdk-path)"
-          case "$(xcrun --sdk iphoneos --show-sdk-version)" in 27.*) ;; *) echo "need an iOS 27 SDK" >&2; exit 1;; esac
+          case "$(xcrun --sdk iphoneos --show-sdk-version)" in 26.*|27.*) ;; *) echo "need an iOS 26 or 27 SDK" >&2; exit 1;; esac
           for pair in 'iphoneos iPhoneOS' 'macosx MacOSX'; do
             set -- $pair
             dest="sdk/Developer/Platforms/$2.platform/Developer/SDKs/$2"26.5.sdk
@@ -135,7 +135,7 @@ jobs:
     needs: runtime
     runs-on: macos-26
     steps:
-      - name: Pick the newest Xcode 27
+      - name: Pick the newest Xcode
         run: |
           X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
           [ -n "$X" ] || X=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
