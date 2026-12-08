@@ -72,12 +72,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ok=""
-          for i in $(seq 1 360); do
+          for i in $(seq 1 150); do
             if gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n sdk-transfer -D /tmp/transfer 2>/dev/null; then ok=1; break; fi
             if [ $((i % 30)) -eq 0 ]; then echo "still waiting for a free macOS runner to pack the SDK... ($((i / 6)) min)"; fi
             sleep 10
           done
-          [ -n "$ok" ] || { echo "gave up waiting for the SDK transfer" >&2; exit 1; }
+          [ -n "$ok" ] || { echo "no SDK transfer within 25 minutes — ending this attempt so duo-guard can requeue it" >&2; exit 1; }
           test -s /tmp/transfer/sdk.enc
       - name: Unpack SDK
         run: |
